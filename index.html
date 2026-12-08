@@ -1,0 +1,941 @@
+<!DOCTYPE html>
+<html lang="my">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#f4fbf5">
+<title>KN Construction Tools</title>
+
+<script src="https://telegram.org/js/telegram-web-app.js"></script>
+
+<!-- GA4 -->
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-N93J6PMRKX"></script>
+<script>
+window.dataLayer=window.dataLayer||[];
+function gtag(){dataLayer.push(arguments)}
+gtag("js",new Date());
+gtag("config","G-N93J6PMRKX");
+</script>
+
+<style>
+:root{
+--bg:#f4fbf5;
+--surface:#fff;
+--soft:#eaf7ec;
+--green:#168447;
+--dark:#075c32;
+--text:#173326;
+--muted:#718278;
+--line:#e4eee6;
+--shadow:0 5px 18px rgba(22,75,43,.07);
+--radius:18px;
+}
+
+/* DARK MODE OVERRIDES */
+body.dark{
+--bg:#0f1a14;
+--surface:#16241c;
+--soft:#1e3226;
+--green:#3fbf7a;
+--dark:#a8e6c0;
+--text:#e6f3ea;
+--muted:#8fa89a;
+--line:#24382c;
+--shadow:0 5px 18px rgba(0,0,0,.35);
+}
+
+*{box-sizing:border-box}
+body{
+margin:0;background:var(--bg);color:var(--text);
+font-family:Inter,"Noto Sans Myanmar","Myanmar Text",Arial,sans-serif;
+-webkit-font-smoothing:antialiased;
+transition:background .25s,color .25s;
+}
+button,input{font:inherit}
+button{cursor:pointer}
+a{text-decoration:none;color:inherit}
+[hidden]{display:none!important}
+
+.app{
+max-width:760px;min-height:100vh;
+margin:auto;padding-bottom:88px;
+}
+.topbar{
+position:sticky;top:0;z-index:10;
+display:flex;align-items:center;gap:12px;
+padding:14px 17px;
+background:color-mix(in srgb,var(--bg) 96%,transparent);
+backdrop-filter:blur(12px);
+border-bottom:1px solid var(--line);
+}
+.logo-box{
+width:48px;height:48px;flex:0 0 48px;
+border-radius:14px;overflow:hidden;
+background:var(--surface);border:1px solid var(--line);
+box-shadow:var(--shadow);
+}
+.logo-box img{
+width:100%;height:100%;
+object-fit:contain;padding:2px;
+}
+.brand{flex:1;min-width:0}
+.brand h1{margin:0;font-size:17px;font-weight:800}
+.brand p{margin:3px 0 0;font-size:11px;color:var(--muted)}
+.more{
+border:0;background:var(--surface);color:var(--dark);
+width:38px;height:38px;border-radius:12px;
+font-size:21px;box-shadow:var(--shadow);
+}
+main{padding:16px}
+
+/* WELCOME + AD SPLIT */
+.welcome-split{
+display:grid;grid-template-columns:1fr 1fr;
+gap:11px;margin:4px 2px 15px;
+align-items:stretch;
+}
+.welcome{
+margin:0;padding:14px;
+border-radius:17px;
+background:var(--surface);
+border:1px solid var(--line);
+box-shadow:var(--shadow);
+display:flex;flex-direction:column;justify-content:center;
+min-height:96px;
+}
+.welcome h2{margin:0;font-size:18px;line-height:1.35}
+.welcome p{margin:6px 0 0;font-size:11px;color:var(--muted);line-height:1.5}
+
+/* AD CARD */
+.ad-card{
+display:block;
+border-radius:17px;
+overflow:hidden;
+background:var(--surface);
+border:1px solid var(--line);
+box-shadow:var(--shadow);
+min-height:96px;
+position:relative;
+}
+.ad-card img{
+width:100%;height:100%;
+object-fit:cover;
+display:block;
+min-height:96px;
+}
+.ad-card .ad-label{
+position:absolute;top:8px;left:8px;
+background:rgba(0,0,0,.55);color:#fff;
+font-size:9px;padding:3px 7px;
+border-radius:999px;
+letter-spacing:.4px;
+}
+.ad-card .ad-empty{
+position:absolute;inset:0;
+display:grid;place-items:center;
+color:var(--muted);font-size:10px;
+text-align:center;padding:8px;
+}
+
+.price-card{
+display:flex;align-items:center;gap:13px;
+padding:16px;border-radius:var(--radius);
+background:linear-gradient(115deg,var(--soft),var(--surface));
+border:1px solid var(--line);
+box-shadow:var(--shadow);color:var(--dark);
+}
+.price-icon{
+width:48px;height:48px;flex:0 0 48px;
+display:grid;place-items:center;
+border-radius:15px;background:var(--soft);font-size:25px;
+}
+.price-copy{flex:1;min-width:0}
+.price-copy strong{display:block;font-size:14px}
+.price-copy span{display:block;margin-top:5px;font-size:11px;color:var(--muted);line-height:1.5}
+.chevron{font-size:25px;color:var(--green)}
+
+.search-wrap{position:relative;margin:17px 0 15px}
+.search-wrap span{
+position:absolute;left:14px;top:50%;
+transform:translateY(-50%);font-size:18px;
+}
+.search{
+width:100%;padding:13px 14px 13px 42px;
+border:1px solid var(--line);border-radius:14px;
+background:var(--surface);outline:none;color:var(--text);
+}
+.search:focus{border-color:#8bc99b}
+
+.section-head{
+display:flex;justify-content:space-between;
+align-items:center;margin:21px 2px 10px;
+}
+.section-head h3{margin:0;font-size:15px}
+.section-head small{font-size:10px;color:var(--muted)}
+
+.filters{
+display:flex;gap:7px;overflow-x:auto;
+padding:1px 0 10px;scrollbar-width:none;
+}
+.filters::-webkit-scrollbar{display:none}
+.filter{
+flex:0 0 auto;padding:8px 13px;
+border:1px solid var(--line);border-radius:999px;
+background:var(--surface);color:var(--muted);font-size:11px;
+}
+.filter.active{
+background:var(--green);color:#fff;
+border-color:var(--green);
+}
+
+.tools-grid{
+display:grid;grid-template-columns:repeat(2,minmax(0,1fr));
+gap:11px;
+}
+.tool{
+min-height:125px;display:flex;flex-direction:column;
+align-items:flex-start;text-align:left;
+padding:14px;border:1px solid var(--line);
+border-radius:17px;background:var(--surface);
+color:var(--text);box-shadow:var(--shadow);
+transition:transform .15s;
+}
+.tool:active{transform:scale(.98)}
+.tool-icon{
+width:42px;height:42px;display:grid;
+place-items:center;border-radius:13px;
+background:var(--soft);font-size:23px;
+margin-bottom:10px;
+}
+.tool strong{font-size:13px;line-height:1.4}
+.tool small{margin-top:4px;color:var(--muted);font-size:10px;line-height:1.4}
+.arrow{align-self:flex-end;margin-top:auto;color:var(--muted);font-size:17px}
+
+.empty{
+display:none;text-align:center;padding:25px;
+color:var(--muted);font-size:13px;
+}
+
+.pro-card{
+margin-top:19px;padding:15px;
+border-radius:17px;color:#fff;
+background:linear-gradient(115deg,#075c32,#168447);
+display:flex;align-items:center;gap:12px;
+box-shadow:var(--shadow);
+}
+.pro-icon{font-size:27px}
+.pro-info{flex:1;min-width:0}
+.pro-info strong{font-size:14px}
+.pro-info p{margin:4px 0 0;font-size:10px;color:#d8f2df}
+.pro-card button{
+border:0;border-radius:10px;padding:10px 12px;
+background:#fff;color:#075c32;
+font-weight:800;font-size:11px;
+white-space:nowrap;
+}
+
+.bottom-nav{
+position:fixed;z-index:20;bottom:0;left:50%;
+transform:translateX(-50%);
+width:min(100%,760px);
+display:grid;grid-template-columns:repeat(3,1fr);
+padding:8px 12px calc(8px + env(safe-area-inset-bottom));
+background:color-mix(in srgb,var(--surface) 97%,transparent);
+border-top:1px solid var(--line);
+backdrop-filter:blur(12px);
+}
+.nav-btn{
+border:0;background:transparent;color:var(--muted);
+padding:5px;display:grid;justify-items:center;
+gap:3px;font-size:10px;
+}
+.nav-btn span{font-size:19px}
+.nav-btn.active{color:var(--green);font-weight:800}
+
+.page-note{
+text-align:center;color:var(--muted);
+font-size:9px;margin:18px 0;
+}
+.settings-link{
+display:block;margin-bottom:10px;
+min-height:auto;
+}
+
+/* THEME TOGGLE */
+.theme-row{
+display:flex;align-items:center;justify-content:space-between;
+gap:12px;padding:14px;margin-bottom:10px;
+border:1px solid var(--line);border-radius:17px;
+background:var(--surface);box-shadow:var(--shadow);
+}
+.theme-row strong{font-size:13px}
+.theme-row small{display:block;margin-top:3px;font-size:10px;color:var(--muted)}
+.theme-switch{
+position:relative;width:52px;height:30px;flex:0 0 52px;
+border-radius:999px;border:1px solid var(--line);
+background:var(--soft);cursor:pointer;
+transition:background .2s;
+}
+.theme-switch::after{
+content:"";position:absolute;top:3px;left:3px;
+width:22px;height:22px;border-radius:50%;
+background:#fff;box-shadow:0 2px 6px rgba(0,0,0,.2);
+transition:transform .2s;
+}
+body.dark .theme-switch{background:var(--green)}
+body.dark .theme-switch::after{transform:translateX(22px)}
+
+/* IN-APP TOOL MODAL + IFRAME */
+.tool-modal{
+position:fixed;inset:0;z-index:50;
+display:flex;flex-direction:column;
+background:var(--bg);
+}
+.tool-modal-bar{
+display:flex;align-items:center;gap:10px;
+padding:10px 14px;
+background:var(--surface);
+border-bottom:1px solid var(--line);
+box-shadow:var(--shadow);
+}
+.back-home-btn{
+border:1px solid var(--green);
+background:var(--soft);color:var(--dark);
+font-weight:800;font-size:12px;
+padding:8px 12px;border-radius:11px;
+white-space:nowrap;
+}
+.tool-modal-title{
+flex:1;min-width:0;
+font-size:13px;font-weight:800;
+white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+}
+.ext-open-btn{
+border:1px solid var(--line);
+background:var(--bg);color:var(--dark);
+font-size:12px;font-weight:700;
+padding:7px 10px;border-radius:10px;
+white-space:nowrap;
+}
+.tool-frame{
+flex:1;width:100%;height:100%;
+border:0;background:var(--bg);
+}
+
+@media(min-width:600px){
+main{padding:22px}
+.tools-grid{grid-template-columns:repeat(3,minmax(0,1fr))}
+.tool{min-height:135px}
+.welcome-split{grid-template-columns:1fr 1fr}
+}
+</style>
+</head>
+
+<body>
+<div class="app">
+
+<header class="topbar">
+  <div class="logo-box">
+    <img id="brandLogo" alt="KN Metal Logo">
+  </div>
+  <div class="brand">
+    <h1 id="brandName"></h1>
+    <p id="brandSubtitle"></p>
+  </div>
+  <button class="more" id="moreBtn">⋮</button>
+</header>
+
+<main id="homePage">
+
+<!-- WELCOME + AD SPLIT (HALF & HALF) -->
+<div class="welcome-split">
+  <div class="welcome">
+    <h2 id="welcomeTitle"></h2>
+    <p id="welcomeSubtitle"></p>
+  </div>
+
+  <a class="ad-card" id="adCard" target="_blank" rel="noopener">
+    <span class="ad-label">AD</span>
+    <img id="adImage" alt="Advertisement" style="display:none">
+    <div class="ad-empty" id="adEmpty">ကြော်ငြာပုံ ထည့်ရန်<br>CONFIG.adBanner.image</div>
+  </a>
+</div>
+
+<a class="price-card" id="priceLink" target="_blank" rel="noopener">
+  <div class="price-icon" id="priceIcon"></div>
+  <div class="price-copy">
+    <strong id="priceTitle"></strong>
+    <span id="priceDescription"></span>
+  </div>
+  <span class="chevron">›</span>
+</a>
+
+<div class="search-wrap">
+  <span>⌕</span>
+  <input id="searchInput" class="search"
+  type="search" placeholder="Tool ရှာရန်..." autocomplete="off">
+</div>
+
+<div class="section-head">
+  <h3 id="toolsTitle">Tools များ</h3>
+  <small id="toolCount">0 tools</small>
+</div>
+
+<div class="filters" id="filters">
+  <button class="filter active" data-filter="all">အားလုံး</button>
+  <button class="filter" data-filter="calculator">Calculator</button>
+  <button class="filter" data-filter="3d">3D Design</button>
+  <button class="filter" data-filter="utility">အသုံးဝင်ကိရိယာ</button>
+</div>
+
+<section class="tools-grid" id="toolsGrid"></section>
+<div class="empty" id="emptyState">ရှာဖွေမှုနဲ့ ကိုက်ညီတဲ့ Tool မတွေ့ပါ။</div>
+
+<div class="pro-card">
+  <span class="pro-icon">⭐</span>
+  <div class="pro-info">
+    <strong id="proTitle"></strong>
+    <p id="proDescription"></p>
+  </div>
+  <button id="proBtn">Unlock</button>
+</div>
+
+<p class="page-note" id="footerText"></p>
+</main>
+
+<main id="historyPage" hidden>
+  <div class="welcome">
+    <h2>မှတ်တမ်း</h2>
+    <p>တွက်ချက်မှုနှင့် ဈေးနှုန်းမှတ်တမ်းများ</p>
+  </div>
+  <div class="tool">
+    <strong>History</strong>
+    <small>History feature ကို နောက်ပိုင်းမှာ ချိတ်ဆက်နိုင်ပါတယ်။</small>
+  </div>
+</main>
+
+<main id="settingsPage" hidden>
+  <div class="welcome">
+    <h2>Settings</h2>
+    <p>KN Construction Tools</p>
+  </div>
+
+  <!-- DARK / LIGHT TOGGLE -->
+  <div class="theme-row">
+    <div>
+      <strong>🌙 Dark Mode</strong>
+      <small>Light &amp; dark appearance</small>
+    </div>
+    <div class="theme-switch" id="themeSwitch" role="switch" aria-checked="false" tabindex="0"></div>
+  </div>
+
+  <a class="tool settings-link" id="channelLink" target="_blank" rel="noopener">
+    <strong>✈ Telegram Channel</strong>
+    <small>ဈေးနှုန်းနှင့် နောက်ဆုံးသတင်းများ</small>
+  </a>
+  <div class="tool settings-link">
+    <strong id="aboutTitle"></strong>
+    <small id="aboutDescription"></small>
+  </div>
+</main>
+
+</div>
+
+<!-- IN-APP TOOL MODAL WITH STICKY "← Home" HEADER -->
+<div class="tool-modal" id="toolModal" hidden>
+  <div class="tool-modal-bar">
+    <button type="button" class="back-home-btn" id="backHomeBtn">← Home</button>
+    <div class="tool-modal-title" id="toolModalTitle">Tool</div>
+    <a class="ext-open-btn" id="toolExternalLink" target="_blank" rel="noopener">↗</a>
+  </div>
+  <iframe class="tool-frame" id="toolFrame" title="Tool Viewer"></iframe>
+</div>
+
+<nav class="bottom-nav">
+  <button class="nav-btn active" data-page="homePage">
+    <span>⌂</span>Home
+  </button>
+  <button class="nav-btn" data-page="historyPage">
+    <span>◷</span>History
+  </button>
+  <button class="nav-btn" data-page="settingsPage">
+    <span>⚙</span>Settings
+  </button>
+</nav>
+
+<script>
+
+/* =================================================
+   KN CONSTRUCTION TOOLS
+   EDIT EVERYTHING FROM THIS CONFIGURATION
+================================================= */
+
+const CONFIG = {
+
+  // BRAND SETTINGS
+  brand: {
+    name: "KN Construction Tools",
+    subtitle: "KN Metal Welding & Fabrication",
+
+    logo: "https://blogger.googleusercontent.com/img/b/R29vZ2xl/AVvXsEj-4vSNI5NYcZJa1mhKneHQ9vueCEA55MgtyC-Gn6NutpfoVAOEAZQOajGOTlGAkxD1MsUTNsIUEIy3iPEygNnGR9eyyhDzjUA9w9xNtGGBE4C_QTX2J4Hmd3kwOzaFUi7eWDEh31xOcC2rqe-i_4DvV2rca14j7h0k_CfoMUkMgRRuTtLe821bwkn7lJnm/s320/kn-metal-logo.png.png",
+
+    welcome: "မင်္ဂလာပါ 👋",
+    welcomeDescription: "ဆောက်လုပ်ရေးတွက်ချက်မှုနှင့် ဒီဇိုင်းကိရိယာများ",
+
+    footer: "KN Metal Welding & Fabrication • Tools for Builders"
+  },
+
+  // AD BANNER (ကြော်ငြာကတ်)
+  adBanner: {
+    image: "https://blogger.googleusercontent.com/img/b/R29vZ2xl/AVvXsEjIBy9sBkJSpAZHik1peEkyleBzXY2MjUYd8YeFSuo1FytC0Y5owoNvEMVcs6pvJt5obWlgSstILKICsaGx8R5TCubSNYzIcRr2xfXWNio7RaZAK2LcdNT4cHTLlfnu0ySyEjb10YEPCS3qXbcoguilsan80oV8wB8WnO7y40f4XYW8L6xiBY88n1vO4VlF/s320/watermarked_img_13519811428975170672.jpg",
+    url: "https://knmetalweldingfabrication.blogspot.com/",
+    label: "AD"
+  },
+
+  // TELEGRAM & PAGE LINKS
+  links: {
+    pro: "https://t.me/+4pSuT-clamkzOTA1",
+    channel: "https://t.me/KNmetalweldingfabricate",
+
+    // လစဉ် ဆောက်လုပ်ရေးပစ္စည်းဈေးနှုန်း Link (နောက်ပိုင်း ပြောင်းရင် ဒီနေရာကိုပဲ ပြင်ပါ)
+    prices: "https://knmetalweldingfabrication.blogspot.com/p/myanmar-construction-material-prices.html"
+  },
+
+  // PRICE BANNER
+  priceBanner: {
+    icon: "📈",
+    title: "လစဉ် ဆောက်လုပ်ရေးပစ္စည်းဈေးနှုန်း",
+    description: "သံ၊ ဘိလပ်မြေ နှင့် ပစ္စည်းဈေးနှုန်းအသစ်များ ကြည့်ရန်"
+  },
+
+  // PRO SETTINGS
+  pro: {
+    title: "KN Construction Pro",
+    description: "အဆင့်မြင့် Tools နှင့် Premium Features",
+    button: "⭐ Unlock Pro"
+  },
+
+  // TOOL LIST
+  tools: [
+
+    {
+      id: "construction6",
+      name: "6-in-1 Construction Calculator",
+      description: "အခြေခံ ဆောက်လုပ်ရေးတွက်ချက်မှု",
+      icon: "🧮",
+      category: "calculator",
+      url: "https://kyawnyein8-sudo.github.io/6-in-One-Myanmar-Construction-Calculator/",
+      keywords: "construction calculator ဆောက်လုပ်ရေး တွက်စက်"
+    },
+
+    {
+      id: "roof",
+      name: "Roof Calculator",
+      description: "အမိုးပုံစံနှင့် ပစ္စည်းတွက်ချက်မှု",
+      icon: "🏠",
+      category: "calculator",
+      url: "https://kyawnyein8-sudo.github.io/roof-calculator/",
+      keywords: "roof အမိုး တွက်စက်"
+    },
+
+    {
+      id: "steelhouse",
+      name: "Steel House Frame 3D",
+      description: "သံဘောင် 3D ဒီဇိုင်းနှင့် ခန့်မှန်းချက်",
+      icon: "🏗️",
+      category: "3d",
+      url: "https://kyawnyein8-sudo.github.io/3D-Low-Budget-Steel-House-Frame-Calculator/",
+      keywords: "steel house frame သံဘောင် အိမ်ဒီဇိုင်း"
+    },
+
+    {
+      id: "spiral",
+      name: "Spiral Staircase 3D",
+      description: "လှေကား 3D ဒီဇိုင်း",
+      icon: "🌀",
+      category: "3d",
+      url: "https://kyawnyein8-sudo.github.io/spiral-staircase-3d/",
+      keywords: "spiral staircase လှေကား"
+    },
+
+    {
+      id: "unit",
+      name: "Unit Converter",
+      description: "mm, cm, m, ft စသည် ပြောင်းရန်",
+      icon: "📐",
+      category: "utility",
+      url: "https://kyawnyein8-sudo.github.io/kn-unit-converter/",
+      keywords: "unit converter အတိုင်းအတာ ပြောင်းစက်"
+    },
+
+    {
+      id: "history",
+      name: "Material Price History",
+      description: "ပစ္စည်းဈေးနှုန်း မှတ်တမ်း",
+      icon: "🕘",
+      category: "utility",
+      url: "",
+      keywords: "material price history မှတ်တမ်း"
+    },
+
+    {
+      id: "steelweight",
+      name: "Steel Weight Calculator",
+      description: "သံထည်အလေးချိန်တွက်ရန်",
+      icon: "⚖️",
+      category: "calculator",
+      url: "",
+      keywords: "steel weight calculator သံအလေးချိန်"
+    },
+
+    {
+      id: "tank",
+      name: "Water Tank Calculator",
+      description: "ရေကန်ပမာဏတွက်ရန်",
+      icon: "💧",
+      category: "calculator",
+      url: "",
+      keywords: "water tank calculator ရေကန်"
+    }
+
+  ],
+
+  // GA4
+  analytics: {
+    enabled: true
+  }
+
+};
+
+
+/* =================================================
+   APP ENGINE
+================================================= */
+
+const $ = id => document.getElementById(id);
+
+const tg = window.Telegram?.WebApp;
+
+function isTelegram(){
+  return Boolean(tg && tg.initData);
+}
+
+function track(name,params={}) {
+  if(CONFIG.analytics.enabled && typeof gtag==="function"){
+    gtag("event",name,{
+      ...params,
+      platform:isTelegram()?"telegram_mini_app":"web"
+    });
+  }
+}
+
+// IN-APP TOOL MODAL CONTROLS
+function openToolModal(tool){
+  $("toolModalTitle").textContent = tool.name;
+  $("toolExternalLink").href = tool.url;
+  $("toolFrame").src = tool.url;
+  $("toolModal").hidden = false;
+  document.body.style.overflow = "hidden";
+}
+
+function closeToolModal(){
+  $("toolModal").hidden = true;
+  $("toolFrame").src = "about:blank";
+  document.body.style.overflow = "";
+  document.querySelector('[data-page="homePage"]').click();
+}
+
+$("backHomeBtn").addEventListener("click", closeToolModal);
+
+// BRAND
+$("brandName").textContent=CONFIG.brand.name;
+$("brandSubtitle").textContent=CONFIG.brand.subtitle;
+$("brandLogo").src=CONFIG.brand.logo;
+$("brandLogo").onerror=()=>{
+  $("brandLogo").style.display="none";
+  $("brandLogo").parentElement.textContent="KN";
+};
+$("welcomeTitle").textContent=CONFIG.brand.welcome;
+$("welcomeSubtitle").textContent=CONFIG.brand.welcomeDescription;
+$("footerText").textContent=CONFIG.brand.footer;
+
+// AD BANNER
+(function setupAd(){
+  const img=$("adImage");
+  const empty=$("adEmpty");
+  const card=$("adCard");
+
+  if(CONFIG.adBanner.image){
+    img.src=CONFIG.adBanner.image;
+    img.style.display="block";
+    empty.style.display="none";
+  }else{
+    img.style.display="none";
+    empty.style.display="grid";
+  }
+
+  card.href = CONFIG.adBanner.url || "#";
+
+  card.addEventListener("click",e=>{
+    if(!CONFIG.adBanner.url){
+      e.preventDefault();
+      return;
+    }
+    track("click_ad_banner");
+    if(isTelegram()){
+      e.preventDefault();
+      tg.openLink(CONFIG.adBanner.url);
+    }
+  });
+})();
+
+// PRICE BANNER
+$("priceIcon").textContent=CONFIG.priceBanner.icon;
+$("priceTitle").textContent=CONFIG.priceBanner.title;
+$("priceDescription").textContent=CONFIG.priceBanner.description;
+$("priceLink").href=CONFIG.links.prices;
+
+$("priceLink").addEventListener("click",()=>{
+  track("click_price_banner");
+});
+
+// PRO
+$("proTitle").textContent=CONFIG.pro.title;
+$("proDescription").textContent=CONFIG.pro.description;
+$("proBtn").textContent=CONFIG.pro.button;
+
+$("proBtn").addEventListener("click",()=>{
+  track("click_pro_unlock");
+  openLink(CONFIG.links.pro);
+});
+
+// OPEN LINK
+function openLink(url){
+  if(!url){
+    alert("Link မထည့်ရသေးပါ။");
+    return;
+  }
+
+  if(isTelegram()){
+    tg.openTelegramLink(url);
+  }else{
+    window.open(url,"_blank","noopener");
+  }
+}
+
+// CHANNEL
+$("channelLink").href=CONFIG.links.channel;
+$("aboutTitle").textContent=CONFIG.brand.name;
+$("aboutDescription").textContent=CONFIG.brand.subtitle;
+
+// THEME (DARK / LIGHT)
+const THEME_KEY="kn_theme";
+
+function applyTheme(theme){
+  const dark = theme==="dark";
+  document.body.classList.toggle("dark", dark);
+  const sw=$("themeSwitch");
+  if(sw) sw.setAttribute("aria-checked", dark ? "true" : "false");
+  const meta=document.querySelector('meta[name="theme-color"]');
+  if(meta) meta.setAttribute("content", dark ? "#0f1a14" : "#f4fbf5");
+  if(tg && tg.setHeaderColor){
+    tg.setHeaderColor(dark ? "#0f1a14" : "#f4fbf5");
+    tg.setBackgroundColor(dark ? "#0f1a14" : "#f4fbf5");
+  }
+}
+
+function initTheme(){
+  let saved=null;
+  try{ saved=localStorage.getItem(THEME_KEY); }catch(e){}
+  if(saved==="dark" || saved==="light"){
+    applyTheme(saved);
+  }else{
+    applyTheme("light");
+  }
+
+  const sw=$("themeSwitch");
+  const toggle=()=>{
+    const next = document.body.classList.contains("dark") ? "light" : "dark";
+    applyTheme(next);
+    try{ localStorage.setItem(THEME_KEY,next); }catch(e){}
+    track("toggle_theme",{ theme:next });
+  };
+
+  sw.addEventListener("click",toggle);
+  sw.addEventListener("keydown",e=>{
+    if(e.key==="Enter" || e.key===" "){ e.preventDefault(); toggle(); }
+  });
+}
+
+// RENDER TOOLS (Opens inside Modal Iframe with sticky "← Home" bar)
+const grid=$("toolsGrid");
+
+function renderTools(){
+
+  grid.innerHTML="";
+
+  CONFIG.tools.forEach(tool=>{
+
+    const card=document.createElement("a");
+
+    card.className="tool";
+    card.href=tool.url || "#";
+    card.dataset.category=tool.category;
+
+    card.dataset.search=[
+      tool.name,
+      tool.description,
+      tool.keywords || ""
+    ].join(" ").toLowerCase();
+
+    const icon=document.createElement("span");
+    icon.className="tool-icon";
+    icon.textContent=tool.icon;
+
+    const name=document.createElement("strong");
+    name.textContent=tool.name;
+
+    const desc=document.createElement("small");
+    desc.textContent=tool.description;
+
+    const arrow=document.createElement("span");
+    arrow.className="arrow";
+    arrow.textContent="↗";
+
+    card.append(icon,name,desc,arrow);
+
+    card.addEventListener("click",event=>{
+      event.preventDefault();
+
+      if(!tool.url){
+        alert(tool.name+" ရဲ့ URL ကို CONFIG.tools ထဲမှာ ထည့်ပေးပါ။");
+        return;
+      }
+
+      track("select_tool",{
+        tool_name:tool.name,
+        tool_id:tool.id,
+        tool_category:tool.category,
+        target_url:tool.url
+      });
+
+      openToolModal(tool);
+    });
+
+    grid.appendChild(card);
+  });
+
+  updateTools();
+}
+
+// SEARCH AND FILTER
+const searchInput=$("searchInput");
+const filterButtons=[...document.querySelectorAll(".filter")];
+
+let activeFilter="all";
+
+function updateTools(){
+
+  const query=searchInput.value.trim().toLowerCase();
+
+  const cards=[...grid.querySelectorAll(".tool")];
+
+  let count=0;
+
+  cards.forEach(card=>{
+
+    const categoryMatch=
+      activeFilter==="all" ||
+      card.dataset.category===activeFilter;
+
+    const textMatch=card.dataset.search.includes(query);
+
+    const visible=categoryMatch && textMatch;
+
+    card.style.display=visible?"flex":"none";
+
+    if(visible)count++;
+  });
+
+  $("toolCount").textContent=count+" tools";
+
+  $("emptyState").style.display=count?"none":"block";
+}
+
+searchInput.addEventListener("input",updateTools);
+
+filterButtons.forEach(button=>{
+
+  button.addEventListener("click",()=>{
+
+    activeFilter=button.dataset.filter;
+
+    filterButtons.forEach(item=>{
+      item.classList.toggle("active",item===button);
+    });
+
+    track("filter_tools",{
+      filter_category:activeFilter
+    });
+
+    updateTools();
+  });
+});
+
+// BOTTOM NAVIGATION
+document.querySelectorAll(".nav-btn").forEach(button=>{
+
+  button.addEventListener("click",()=>{
+
+    if(!$("toolModal").hidden){
+      $("toolModal").hidden = true;
+      $("toolFrame").src = "about:blank";
+      document.body.style.overflow = "";
+    }
+
+    document.querySelectorAll(".nav-btn").forEach(item=>{
+      item.classList.toggle("active",item===button);
+    });
+
+    ["homePage","historyPage","settingsPage"].forEach(id=>{
+      $(id).hidden=id!==button.dataset.page;
+    });
+
+    track("switch_tab",{
+      tab_name:button.dataset.page
+    });
+
+    window.scrollTo({
+      top:0,
+      behavior:"smooth"
+    });
+  });
+});
+
+// MORE BUTTON (Closes Modal if open; otherwise toggles Settings <-> Home)
+$("moreBtn").addEventListener("click",()=>{
+  if(!$("toolModal").hidden){
+    closeToolModal();
+    return;
+  }
+  const inSettings = !$("settingsPage").hidden;
+  const targetPage = inSettings ? "homePage" : "settingsPage";
+  document.querySelector(`[data-page="${targetPage}"]`).click();
+});
+
+// TELEGRAM MINI APP
+if(tg){
+  tg.ready();
+  tg.expand();
+
+  if(tg.setHeaderColor)tg.setHeaderColor("#f4fbf5");
+  if(tg.setBackgroundColor)tg.setBackgroundColor("#f4fbf5");
+}
+
+// INIT
+initTheme();
+renderTools();
+
+</script>
+</body>
+</html>
