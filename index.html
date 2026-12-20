@@ -328,6 +328,32 @@ main{padding:22px}
 .tool{min-height:135px}
 .welcome-split{grid-template-columns:1fr 1fr}
 }
+
+/* Modern polish: cosmetic only, original tool URLs and functions unchanged */
+body{background:radial-gradient(ellipse 90% 280px at 50% -90px,rgba(70,192,115,.16),transparent),var(--bg)}
+.topbar{box-shadow:0 2px 18px rgba(7,92,50,.045)}
+.brand h1{letter-spacing:-.35px}
+.welcome{background:linear-gradient(145deg,var(--surface),var(--soft))}
+.price-card{transition:transform .2s,box-shadow .2s}
+.price-card:hover,.tool:hover{transform:translateY(-2px);box-shadow:0 10px 26px rgba(22,75,43,.12)}
+.tool{transition:transform .2s,box-shadow .2s,border-color .2s}
+.tool:hover{border-color:var(--green)}
+button:focus-visible,a:focus-visible,input:focus-visible,[role="switch"]:focus-visible{outline:3px solid var(--green);outline-offset:3px}
+.ticker-card{margin:14px 0 8px;background:var(--surface);border:1px solid var(--line);border-radius:18px;overflow:hidden;box-shadow:var(--shadow)}
+.ticker-header{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:12px 13px;border-bottom:1px solid var(--line);background:linear-gradient(100deg,var(--soft),var(--surface))}
+.ticker-heading{display:flex;align-items:center;flex-wrap:wrap;gap:8px;min-width:0}
+.ticker-heading strong{font-size:13px;color:var(--dark)}
+.ticker-heading small{font-size:10px;color:var(--muted)}
+.ticker-pulse{width:9px;height:9px;border-radius:50%;background:#16b86d;box-shadow:0 0 0 4px rgba(22,184,109,.12);animation:tickerPulse 2s infinite}
+.ticker-view{white-space:nowrap;padding:8px 10px;border-radius:10px;background:var(--green);color:#fff;font-size:11px;font-weight:750}
+.widget-wrap{padding:10px 12px;min-height:54px;overflow:hidden;font-size:12px}
+.ticker-loading{display:flex;align-items:center;color:var(--muted);min-height:34px;line-height:1.6}
+.ticker-loading a{color:var(--green);font-weight:800;text-decoration:underline}
+#tickerEmbed:empty{display:none}
+@keyframes tickerPulse{50%{box-shadow:0 0 0 7px rgba(22,184,109,0)}}
+@media(prefers-reduced-motion:reduce){.ticker-pulse{animation:none}.tool,.price-card{transition:none}}
+@media(max-width:370px){.ticker-heading small{display:none}.ticker-view{font-size:10px}}
+
 </style>
 </head>
 
@@ -362,10 +388,6 @@ main{padding:22px}
 </div>
 
 <a class="price-card" id="priceLink" target="_blank" rel="noopener">
-  <!-- KN PRICE WIDGET ANIMATION -->
-<div class="widget-wrap" style="margin:14px 0 6px;border-radius:18px;overflow:hidden;">
-  <script src="https://kn-price-api.kyaw-nyein8.workers.dev/widget.js"></script>
-</div>
   <div class="price-icon" id="priceIcon"></div>
   <div class="price-copy">
     <strong id="priceTitle"></strong>
@@ -373,6 +395,21 @@ main{padding:22px}
   </div>
   <span class="chevron">›</span>
 </a>
+
+<!-- KN PRICE WIDGET: External script URL must be plain text, not an <a> tag. -->
+<section class="ticker-card" aria-label="ဆောက်လုပ်ရေးပစ္စည်း ဈေးနှုန်း">
+  <div class="ticker-header">
+    <div class="ticker-heading"><span class="ticker-pulse" aria-hidden="true"></span>
+      <strong>KN Price Ticker</strong><small>ဈေးနှုန်း အပ်ဒိတ်</small>
+    </div>
+    <a class="ticker-view" href="https://myanmar-build-data.kyaw-nyein8.workers.dev/?src=pwa"
+       target="_blank" rel="noopener noreferrer">ဈေးနှုန်းများ ↗</a>
+  </div>
+  <div class="widget-wrap" id="knPriceWidget" aria-live="polite">
+    <div class="ticker-loading" id="tickerStatus">📊 လက်ရှိဈေးနှုန်းများ ရယူနေသည်…</div>
+    <div id="tickerEmbed"></div>
+  </div>
+</section>
 
 <div class="search-wrap">
   <span>⌕</span>
@@ -582,7 +619,7 @@ const CONFIG = {
       keywords: "material price history မှတ်တမ်း"
     },
 
-  {
+    {
       id: "myanmar-build-data",
       name: "Myanmar Build Data",
       description: "ဈေးနှုန်း · လုပ်သားခ · Apps",
@@ -939,6 +976,37 @@ if(tg){
 // INIT
 initTheme();
 renderTools();
+
+// KN PRICE WIDGET: load independent of calculators. No invented prices on failure.
+(function loadPriceTicker(){
+  const slot = $("tickerEmbed");
+  const status = $("tickerStatus");
+  const script = document.createElement("script");
+  script.src = "https://kn-price-api.kyaw-nyein8.workers.dev/widget.js";
+  script.async = true;
+  function showFallback(){
+    status.textContent = "ဈေးနှုန်း Widget ကို ယခုမပြနိုင်ပါ။ ";
+    const link = document.createElement("a");
+    link.href = "https://myanmar-build-data.kyaw-nyein8.workers.dev/?src=pwa";
+    link.target = "_blank";
+    link.rel = "noopener noreferrer";
+    link.textContent = "ဈေးနှုန်းများ ကြည့်ရန် ↗";
+    status.appendChild(link);
+  }
+  script.addEventListener("load", () => {
+    // Script loaded; the third-party widget may render asynchronously.
+    status.hidden = true;
+    setTimeout(() => {
+      if (!slot.querySelector(":not(script)") && !document.querySelector(".kn-price-widget")) {
+        status.hidden = false;
+        showFallback();
+      }
+    }, 3500);
+  });
+  script.addEventListener("error", showFallback);
+  slot.appendChild(script);
+})();
+
 
 </script>
 </body>
